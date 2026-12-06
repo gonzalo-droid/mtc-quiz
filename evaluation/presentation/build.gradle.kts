@@ -24,4 +24,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.database)
     implementation(projects.core.presentation.designsystem)
+
+    // In-App Review
+    implementation(libs.play.review.ktx)
 }

@@ -6,6 +6,9 @@ El formato sigue (aproximadamente) [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Added
+- **Pedido de valoración en Google Play** (In-App Review API) en la pantalla de resultado: solo tras un simulacro aprobado, desde la segunda aprobación y como máximo una vez cada 120 días. Mismas reglas que iOS.
+
 ## [1.2.7] - 2026-11-23 (versionCode 12)
 
 ### Changed
