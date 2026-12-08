@@ -24,9 +24,8 @@ class ReviewPrompterTest {
     @Test
     fun `never asks after a rejected evaluation`() {
         repeat(5) {
-            assertFalse(
-                prompter.shouldRequestReview(Evaluation(id = "r$it", state = EvaluationState.REJECTED))
-            )
+            val rejected = Evaluation(id = "r$it", state = EvaluationState.REJECTED)
+            assertFalse(prompter.shouldRequestReview(rejected))
         }
     }
 
