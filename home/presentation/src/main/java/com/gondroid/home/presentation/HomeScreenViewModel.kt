@@ -34,6 +34,11 @@ constructor(
             _state.value = _state.value.copy(categories = categories)
         }.launchIn(viewModelScope)
 
+        // Newest first (the DAO orders by date).
+        repository.getAllEvaluations().onEach { evaluations ->
+            _state.update { it.copy(lastEvaluation = evaluations.firstOrNull()) }
+        }.launchIn(viewModelScope)
+
         preferenceRepository.userNameFlow.onEach { userName ->
             _state.update {
                 it.copy(userName = userName)

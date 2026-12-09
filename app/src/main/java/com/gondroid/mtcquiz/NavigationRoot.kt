@@ -180,6 +180,9 @@ fun NavigationRoot(
                             )
                         )
                     },
+                    navigateToCustomize = {
+                        navController.navigate(CustomizeScreenRoute)
+                    },
                     navigateToShowPDF = { categoryId ->
                         navController.navigate(
                             PdfScreenRoute(

@@ -6,8 +6,11 @@ import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -62,6 +68,7 @@ fun DetailScreenRoot(
     navigateToQuestions: (String) -> Unit,
     navigateToShowPDF: (String) -> Unit,
     navigateToEvaluation: (String) -> Unit,
+    navigateToCustomize: () -> Unit,
     navigateToPremium: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
@@ -112,6 +119,7 @@ fun DetailScreenRoot(
                 is DetailAction.GoToEvaluation -> viewModel.onStartEvaluation(action.categoryId)
                 is DetailAction.GoToQuestions -> navigateToQuestions(action.categoryId)
                 is DetailAction.ShowPDF -> navigateToShowPDF(action.categoryId)
+                DetailAction.OpenCustomize -> navigateToCustomize()
             }
         }
     )
@@ -146,6 +154,15 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                             tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                },
+                actions = {
+                    // The exam facts below come from Personalización, so change them from here.
+                    IconButton(onClick = { onAction(DetailAction.OpenCustomize) }) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = stringResource(R.string.customize_exam)
                         )
                     }
                 }
@@ -212,12 +229,60 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // What the simulacro will be like, so the screen says more than its buttons.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ExamFact(state.numberQuestions, stringResource(R.string.exam_questions))
+                ExamFact(state.minutes, stringResource(R.string.exam_minutes))
+                ExamFact("${state.passPercentage} %", stringResource(R.string.exam_pass))
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             ButtonsAction(
                 onGoToEvaluation = { onAction(DetailAction.GoToEvaluation(state.category.id)) },
                 onGoToQuestions = { onAction(DetailAction.GoToQuestions(state.category.id)) },
                 onShowPdf = { onAction(DetailAction.ShowPDF(state.category.id)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ExamFact(value: String, label: String) {
+    Card(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 8.dp)
+                .semantics(mergeDescendants = true) {},
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -275,7 +340,7 @@ fun ButtonsAction(
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 imageVector = Icons.Default.Book,
-                contentDescription = "PlayCircle"
+                contentDescription = null
             )
         }
     }

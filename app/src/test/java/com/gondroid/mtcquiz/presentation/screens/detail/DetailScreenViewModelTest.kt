@@ -8,6 +8,7 @@ import com.gondroid.core.domain.repository.PremiumRepository
 import com.gondroid.detail.presentation.DetailEvent
 import com.gondroid.detail.presentation.DetailScreenViewModel
 import com.gondroid.mtcquiz.presentation.screens.FeatureFlagsRepositoryFake
+import com.gondroid.mtcquiz.presentation.screens.PreferenceRepositoryFake
 import com.gondroid.mtcquiz.presentation.screens.QuizRepositoryFake
 import com.gondroid.mtcquiz.util.MainDispatcherRule
 import com.google.common.truth.Truth.assertThat
@@ -52,6 +53,7 @@ class DetailScreenViewModelTest {
             savedStateHandle = savedStateHandle,
             repository = QuizRepositoryFake(),
             premiumRepository = premiumRepository,
+            preferenceRepository = PreferenceRepositoryFake(),
             featureFlagsRepository = featureFlagsRepository,
             adsManager = adsManager,
             bannerAdId = "test-banner-id"
@@ -88,6 +90,7 @@ class DetailScreenViewModelTest {
             savedStateHandle = savedStateHandle,
             repository = QuizRepositoryFake(),
             premiumRepository = premiumRepository,
+            preferenceRepository = PreferenceRepositoryFake(),
             featureFlagsRepository = FeatureFlagsRepositoryFake(),
             adsManager = adsManager,
             bannerAdId = "test-banner-id"
@@ -143,5 +146,15 @@ class DetailScreenViewModelTest {
         advanceUntilIdle()
 
         assertThat(vm.state.value.isPremiumOfferEnabled).isFalse()
+    }
+
+    @Test
+    fun `state carries the simulacro settings for the exam facts`() = runTest {
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(vm.state.value.numberQuestions).isEqualTo("40")
+        assertThat(vm.state.value.minutes).isEqualTo("40")
+        assertThat(vm.state.value.passPercentage).isEqualTo("70")
     }
 }

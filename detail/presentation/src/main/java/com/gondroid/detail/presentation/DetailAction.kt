@@ -7,5 +7,7 @@ sealed interface DetailAction {
 
     data class ShowPDF(val categoryId: String) : DetailAction
 
+    data object OpenCustomize : DetailAction
+
     data object Back : DetailAction
 }
