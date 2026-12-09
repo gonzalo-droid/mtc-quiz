@@ -6,8 +6,23 @@ El formato sigue (aproximadamente) [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-09 (versionCode 13)
+
+Rediseño de la navegación y de las pantallas principales, igual que en iOS.
+
 ### Added
+- **Barra de pestañas Inicio · Progreso · Ajustes** en lugar del menú de configuración. Progreso junta Estadísticas, Historial y Errores frecuentes en un selector segmentado.
+- Inicio: tarjeta "Continuar" con el último simulacro, racha de días practicando y categorías agrupadas por clase.
+- Detalle: fichas con las preguntas, la duración y el porcentaje para aprobar del simulacro. El ícono de la barra superior abre Personalización, y al volver las fichas muestran los valores nuevos.
+- Resultado: tres acciones (Revisar respuestas, Otro simulacro, Volver al inicio), hoja con cada respuesta y la correcta, y el banner de AdMob abajo (oculto para premium).
 - **Pedido de valoración en Google Play** (In-App Review API) en la pantalla de resultado: solo tras un simulacro aprobado, desde la segunda aprobación y como máximo una vez cada 120 días. Mismas reglas que iOS.
+
+### Changed
+- Simulacro: las opciones muestran con borde y color si son la elegida, la correcta o la incorrecta, y salir pide confirmación.
+- "Errores frecuentes" (antes "Revisar errores") explica sobre la lista qué preguntas aparecen y que se descartan deslizando.
+
+### Fixed
+- El verde de "Aprobado" se lee bien sobre fondos claros.
 
 ## [1.2.7] - 2026-11-23 (versionCode 12)
 
