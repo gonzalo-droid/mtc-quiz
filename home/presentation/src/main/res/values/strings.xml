@@ -4,4 +4,13 @@
     <string name="subtitle_message_home">Evaluación de conocimientos para postulantes a licencias de conducir.</string>
     <string name="selected_category">Selecciona tu categoría</string>
     <string name="practice_to_evaluation">Prepárate para tu evaluación</string>
+    <string name="home_title">Examen Brevete</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d día de racha</item>
+        <item quantity="other">%d días de racha</item>
+    </plurals>
+    <string name="continue_title">Continuar</string>
+    <string name="last_result">Último simulacro: %1$d/%2$d · %3$s</string>
+    <string name="result_approved">Aprobado</string>
+    <string name="result_rejected">Reprobado</string>
 </resources>

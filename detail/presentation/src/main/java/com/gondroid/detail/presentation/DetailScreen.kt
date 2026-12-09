@@ -6,8 +6,11 @@ import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -148,6 +152,17 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { onAction(DetailAction.ShowPDF(state.category.id)) },
+                        modifier = Modifier.semantics { contentDescription = "download_pdf" }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Book,
+                            contentDescription = stringResource(R.string.download_pdf)
+                        )
+                    }
                 }
             )
         },
@@ -212,23 +227,66 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // What the simulacro will be like, so the screen says more than its buttons.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ExamFact(state.numberQuestions, stringResource(R.string.exam_questions))
+                ExamFact(state.minutes, stringResource(R.string.exam_minutes))
+                ExamFact("${state.passPercentage} %", stringResource(R.string.exam_pass))
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             ButtonsAction(
                 onGoToEvaluation = { onAction(DetailAction.GoToEvaluation(state.category.id)) },
-                onGoToQuestions = { onAction(DetailAction.GoToQuestions(state.category.id)) },
-                onShowPdf = { onAction(DetailAction.ShowPDF(state.category.id)) }
+                onGoToQuestions = { onAction(DetailAction.GoToQuestions(state.category.id)) }
             )
         }
     }
 }
 
 @Composable
-fun ButtonsAction(
-    onGoToEvaluation: () -> Unit = {},
-    onGoToQuestions: () -> Unit = {},
-    onShowPdf: () -> Unit = {}
-) {
+private fun RowScope.ExamFact(value: String, label: String) {
+    Card(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 8.dp)
+                .semantics(mergeDescendants = true) {},
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+fun ButtonsAction(onGoToEvaluation: () -> Unit = {}, onGoToQuestions: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -261,22 +319,6 @@ fun ButtonsAction(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = stringResource(R.string.study))
-        }
-
-        TextButton(
-            onClick = onShowPdf,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentDescription = "download_pdf"
-                }
-        ) {
-            Text(text = stringResource(R.string.download_pdf))
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.Default.Book,
-                contentDescription = "PlayCircle"
-            )
         }
     }
 }

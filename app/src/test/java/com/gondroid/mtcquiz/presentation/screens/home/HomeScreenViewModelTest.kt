@@ -2,6 +2,7 @@ package com.gondroid.mtcquiz.presentation.screens.home
 
 import app.cash.turbine.test
 import com.gondroid.core.domain.model.Category
+import com.gondroid.core.domain.model.Evaluation
 import com.gondroid.core.domain.model.SubscriptionPlan
 import com.gondroid.core.domain.repository.PremiumRepository
 import com.gondroid.home.presentation.HomeScreenViewModel
@@ -157,5 +158,22 @@ class HomeScreenViewModelTest {
 
         Truth.assertThat(vm.state.value.isPremium).isTrue()
         Truth.assertThat(vm.state.value.isPremiumOfferEnabled).isFalse()
+    }
+
+    @Test
+    fun `lastEvaluation is the newest simulacro, as the repository lists it`() = runTest {
+        repository.saveEvaluation(Evaluation(id = "newest", categoryId = "1"))
+        repository.saveEvaluation(Evaluation(id = "older", categoryId = "2"))
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        Truth.assertThat(vm.state.value.lastEvaluation?.id).isEqualTo("newest")
+    }
+
+    @Test
+    fun `lastEvaluation is null before the first simulacro`() = runTest {
+        advanceUntilIdle()
+
+        Truth.assertThat(viewModel.state.value.lastEvaluation).isNull()
     }
 }

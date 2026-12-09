@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
@@ -24,24 +26,26 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.gondroid.core.domain.model.Category
+import com.gondroid.core.domain.model.Evaluation
+import com.gondroid.core.domain.model.EvaluationState
 import com.gondroid.core.presentation.designsystem.MTCQuizTheme
 import com.gondroid.core.presentation.designsystem.PremiumGold
 import com.gondroid.core.presentation.ui.BannerAdSlot
@@ -76,29 +80,6 @@ fun HomeScreen(state: HomeState, bannerAdId: String, onAction: (HomeAction) -> U
             .semantics {
                 contentDescription = "home_screen"
             },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.test_evaluation),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = MaterialTheme.typography.titleMedium.fontSize
-                    )
-                },
-                actions = {
-                    if (!state.isPremium && state.isPremiumOfferEnabled) {
-                        IconButton(onClick = { onAction(HomeAction.GoToPremium) }) {
-                            Icon(
-                                imageVector = Icons.Default.WorkspacePremium,
-                                contentDescription = "premium",
-                                tint = PremiumGold
-                            )
-                        }
-                    }
-                }
-            )
-        },
         bottomBar = {
             BannerAdSlot(bannerAdId = bannerAdId, isPremium = state.isPremium)
         }
@@ -110,56 +91,151 @@ fun HomeScreen(state: HomeState, bannerAdId: String, onAction: (HomeAction) -> U
                 .padding(vertical = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringResource(R.string.practice_to_evaluation),
-                lineHeight = 30.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.headlineLarge
-            )
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringResource(R.string.subtitle_message_home),
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            if (state.streak > 0) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LocalFireDepartment,
-                        contentDescription = "Racha",
-                        tint = Color(0xFFFF9800),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "${state.streak} día${if (state.streak > 1) "s" else ""}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFFFF9800),
-                        fontWeight = FontWeight.Bold
-                    )
+            // Same large heading as the Progreso and Ajustes tabs.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!state.isPremium && state.isPremiumOfferEnabled) {
+                    IconButton(onClick = { onAction(HomeAction.GoToPremium) }) {
+                        Icon(
+                            imageVector = Icons.Default.WorkspacePremium,
+                            contentDescription = "premium",
+                            tint = PremiumGold
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
-
-            state.categories.forEach { category ->
-                CardCategoryItem(
-                    item = category,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    onItemSelected = {
-                        onAction(HomeAction.OnClickCategory(category.id))
-                    }
+            if (state.streak > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                StreakChip(
+                    streak = state.streak,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
-                Spacer(modifier = Modifier.height(12.dp))
             }
+
+            val lastEvaluation = state.lastEvaluation
+            val lastCategory = state.categories.firstOrNull { it.id == lastEvaluation?.categoryId }
+            if (lastEvaluation != null && lastCategory != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                ContinueCard(
+                    category = lastCategory,
+                    evaluation = lastEvaluation,
+                    onClick = { onAction(HomeAction.OnClickCategory(lastCategory.id)) },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            state.categories.groupBy { it.classType }.forEach { (classType, categories) ->
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = classType,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .semantics { heading() }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                categories.forEach { category ->
+                    CardCategoryItem(
+                        item = category,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        onItemSelected = {
+                            onAction(HomeAction.OnClickCategory(category.id))
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakChip(streak: Int, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.LocalFireDepartment,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = pluralStringResource(R.plurals.streak_days, streak, streak),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+/** Takes the user back to the category of their last simulacro, with how it went. */
+@Composable
+private fun ContinueCard(
+    category: Category,
+    evaluation: Evaluation,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val approved = evaluation.state == EvaluationState.APPROVED
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.continue_title),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Text(
+                    text = "${category.classType} · ${category.category}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(
+                        R.string.last_result,
+                        evaluation.totalCorrect,
+                        evaluation.totalQuestions,
+                        stringResource(
+                            if (approved) R.string.result_approved else R.string.result_rejected
+                        )
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null
+            )
         }
     }
 }
