@@ -20,7 +20,8 @@ class SummaryScreenViewModel
 @Inject
 constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: QuizRepository
+    private val repository: QuizRepository,
+    private val reviewPrompter: ReviewPrompter
 ) : ViewModel() {
 
     var state by mutableStateOf(SummaryState())
@@ -48,11 +49,16 @@ constructor(
                                 // Spanish leaves weekday and month lowercase; this string is
                                 // shown on its own, so it reads better sentence-capitalised.
                                 .replaceFirstChar { char -> char.uppercase() }
-                        }
+                        },
+                        shouldRequestReview = reviewPrompter.shouldRequestReview(evaluation)
                     )
                 }
             }
         }
+    }
+
+    fun onReviewRequested() {
+        state = state.copy(shouldRequestReview = false)
     }
 
     private companion object {

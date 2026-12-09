@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,8 +62,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gondroid.core.domain.model.EvaluationState
 import com.gondroid.core.presentation.designsystem.MTCQuizTheme
+import com.gondroid.core.presentation.ui.findActivity
 import com.gondroid.evaluation.presentation.R
+import com.google.android.play.core.ktx.launchReview
+import com.google.android.play.core.ktx.requestReview
+import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.delay
+import timber.log.Timber
 
 private val approvedColor = Color(0xFF4CAF50)
 private val rejectedColor = Color(0xFFE53935)
@@ -70,6 +76,22 @@ private val rejectedColor = Color(0xFFE53935)
 @Composable
 fun SummaryScreenRoot(viewModel: SummaryScreenViewModel, navigateToDetail: (String) -> Boolean) {
     val state = viewModel.state
+    val context = LocalContext.current
+    LaunchedEffect(state.shouldRequestReview) {
+        if (!state.shouldRequestReview) return@LaunchedEffect
+        // Let the score animation finish first, so the user sees "Aprobado" before the
+        // rating sheet covers it. Leaving the screen cancels the effect and the request.
+        delay(2_000)
+        val activity = context.findActivity() ?: return@LaunchedEffect
+        runCatching {
+            val manager = ReviewManagerFactory.create(activity)
+            manager.launchReview(activity, manager.requestReview())
+        }.onFailure { Timber.w(it, "In-app review flow failed") }
+        // Consumed only after the flow: clearing the flag changes this effect's key, which
+        // would cancel it mid-request. Cleared, a rotation (the ViewModel keeps its state)
+        // doesn't ask twice.
+        viewModel.onReviewRequested()
+    }
     SummaryScreen(
         state = state,
         onAction = { action ->
