@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,21 +23,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +69,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gondroid.core.domain.model.EvaluationState
+import com.gondroid.core.domain.model.QuestionResult
 import com.gondroid.core.presentation.designsystem.MTCQuizTheme
 import com.gondroid.core.presentation.designsystem.extendedColors
 import com.gondroid.core.presentation.ui.findActivity
@@ -72,7 +81,11 @@ import kotlinx.coroutines.delay
 import timber.log.Timber
 
 @Composable
-fun SummaryScreenRoot(viewModel: SummaryScreenViewModel, navigateToDetail: (String) -> Boolean) {
+fun SummaryScreenRoot(
+    viewModel: SummaryScreenViewModel,
+    onAnotherSimulacro: () -> Unit,
+    onBackToHome: () -> Unit
+) {
     val state = viewModel.state
     val context = LocalContext.current
     LaunchedEffect(state.shouldRequestReview) {
@@ -94,7 +107,8 @@ fun SummaryScreenRoot(viewModel: SummaryScreenViewModel, navigateToDetail: (Stri
         state = state,
         onAction = { action ->
             when (action) {
-                SummaryAction.FinishExam -> navigateToDetail(state.category.id)
+                SummaryAction.AnotherSimulacro -> onAnotherSimulacro()
+                SummaryAction.BackToHome -> onBackToHome()
             }
         }
     )
@@ -139,6 +153,7 @@ fun SummaryScreen(state: SummaryState, onAction: (SummaryAction) -> Unit) {
     var showContent by remember { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
     var showButton by remember { mutableStateOf(false) }
+    var showAnswers by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(completedTasks, totalTask) {
         if (totalTask > 0) {
@@ -354,26 +369,128 @@ fun SummaryScreen(state: SummaryState, onAction: (SummaryAction) -> Unit) {
                 visible = showButton,
                 enter = fadeIn() + slideInVertically { it }
             ) {
-                Button(
-                    onClick = { onAction(SummaryAction.FinishExam) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .semantics { contentDescription = "Finalizar evaluación" },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.finish_evaluation),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                // A failed attempt leads with reviewing the mistakes; a pass, with another try.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val another: @Composable (Boolean) -> Unit = { primary ->
+                        ResultButton(
+                            text = stringResource(R.string.another_simulacro),
+                            primary = primary,
+                            onClick = { onAction(SummaryAction.AnotherSimulacro) }
+                        )
+                    }
+                    val review: @Composable (Boolean) -> Unit = { primary ->
+                        ResultButton(
+                            text = stringResource(R.string.review_answers),
+                            primary = primary,
+                            onClick = { showAnswers = true }
+                        )
+                    }
+                    if (isApproved) {
+                        another(true)
+                        review(false)
+                    } else {
+                        review(true)
+                        another(false)
+                    }
+                    TextButton(
+                        onClick = { onAction(SummaryAction.BackToHome) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.back_to_home))
+                    }
                 }
             }
 
             Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (showAnswers) {
+        AnswersSheet(results = state.evaluation.questionResults, onDismiss = {
+            showAnswers = false
+        })
+    }
+}
+
+@Composable
+private fun ResultButton(text: String, primary: Boolean, onClick: () -> Unit) {
+    val modifier = Modifier
+        .fillMaxWidth()
+        .height(52.dp)
+    if (primary) {
+        Button(onClick = onClick, modifier = modifier) {
+            Text(text, fontWeight = FontWeight.SemiBold)
+        }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier) { Text(text) }
+    }
+}
+
+/** Each question of this attempt with the user's answer and, when it was wrong, the right one. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AnswersSheet(results: List<QuestionResult>, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.review_answers),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            itemsIndexed(results) { index, result ->
+                val accent = if (result.isCorrect) {
+                    MaterialTheme.extendedColors.success
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+                Row(Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(
+                        imageVector = if (result.isCorrect) {
+                            Icons.Filled.Check
+                        } else {
+                            Icons.Filled.Close
+                        },
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(20.dp)
+                    )
+                    Column(
+                        modifier = Modifier.padding(start = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "${index + 1}. ${result.question}",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.your_answer,
+                                result.option?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.no_answer)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = accent
+                        )
+                        if (!result.isCorrect && result.correctAnswer.isNotBlank()) {
+                            Text(
+                                text = stringResource(
+                                    R.string.correct_answer,
+                                    result.correctAnswer
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.extendedColors.success
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
