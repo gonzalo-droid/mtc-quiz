@@ -16,14 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -32,12 +29,10 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -62,14 +57,11 @@ import com.gondroid.core.presentation.ui.findActivity
 @Composable
 fun ConfigurationScreenRoot(
     viewModel: ConfigurationScreenViewModel,
-    navigateBack: () -> Unit,
     navigateToTerm: () -> Unit,
     navigateToCustomize: () -> Unit,
     navigateToTarifas: () -> Unit,
     navigateToPrivacy: () -> Unit,
     navigateToLogout: () -> Unit,
-    navigateToStats: () -> Unit = {},
-    navigateToHistory: () -> Unit = {},
     navigateToPremium: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -88,7 +80,6 @@ fun ConfigurationScreenRoot(
 
     ConfigurationScreen(
         state = state,
-        onNavigateUp = navigateBack,
         onAction = { action ->
             when (action) {
                 ConfigurationAction.GoToRating -> OpenAppInPlayStore().invoke(context)
@@ -100,8 +91,6 @@ fun ConfigurationScreenRoot(
                     context.findActivity()?.let(viewModel::showAdPrivacyOptions)
                 }
                 ConfigurationAction.GoToTarifas -> navigateToTarifas()
-                ConfigurationAction.GoToStats -> navigateToStats()
-                ConfigurationAction.GoToHistory -> navigateToHistory()
                 ConfigurationAction.GoToPremium -> navigateToPremium()
                 ConfigurationAction.Logout -> {
                     viewModel.logout()
@@ -156,29 +145,9 @@ fun ItemList(icon: ImageVector, title: String, onClick: () -> Unit, modifier: Mo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConfigurationScreen(
-    state: ConfigurationState,
-    onNavigateUp: () -> Unit,
-    onAction: (ConfigurationAction) -> Unit
-) {
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                modifier = Modifier,
-                title = { Text(text = "") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+fun ConfigurationScreen(state: ConfigurationState, onAction: (ConfigurationAction) -> Unit) {
+    // A tab now: no back arrow, and the title is the page's own heading.
+    Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -194,23 +163,6 @@ fun ConfigurationScreen(
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-
-            // --- Mi progreso ---
-            SectionTitle("Mi progreso")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ItemList(
-                    icon = Icons.Default.BarChart,
-                    title = "Estadísticas",
-                    onClick = { onAction(ConfigurationAction.GoToStats) }
-                )
-                ItemList(
-                    icon = Icons.Default.History,
-                    title = "Historial de evaluaciones",
-                    onClick = { onAction(ConfigurationAction.GoToHistory) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
 
             // --- Configuración ---
             SectionTitle("Configuración")
@@ -435,7 +387,6 @@ fun ConfigurationScreenRootPreview() {
     MTCQuizTheme {
         ConfigurationScreen(
             state = ConfigurationState(),
-            onNavigateUp = {},
             onAction = {}
         )
     }

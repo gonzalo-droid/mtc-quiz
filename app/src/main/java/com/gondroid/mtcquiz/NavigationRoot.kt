@@ -1,13 +1,31 @@
 package com.gondroid.mtcquiz
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.gondroid.auth.presentation.LoginScreenRoot
 import com.gondroid.auth.presentation.LoginScreenViewModel
 import com.gondroid.configuration.presentation.ConfigurationScreenRoot
@@ -21,8 +39,6 @@ import com.gondroid.configuration.presentation.term.TermScreenRoot
 import com.gondroid.core.presentation.ui.ConfigurationScreenRoute
 import com.gondroid.core.presentation.ui.CustomizeScreenRoute
 import com.gondroid.core.presentation.ui.DetailScreenRoute
-import com.gondroid.core.presentation.ui.ErrorReviewRoute
-import com.gondroid.core.presentation.ui.EvaluationHistoryRoute
 import com.gondroid.core.presentation.ui.EvaluationScreenRoute
 import com.gondroid.core.presentation.ui.HomeScreenRoute
 import com.gondroid.core.presentation.ui.LoginScreenRoute
@@ -30,8 +46,8 @@ import com.gondroid.core.presentation.ui.OnboardingRoute
 import com.gondroid.core.presentation.ui.PdfScreenRoute
 import com.gondroid.core.presentation.ui.PremiumScreenRoute
 import com.gondroid.core.presentation.ui.PrivacyScreenRoute
+import com.gondroid.core.presentation.ui.ProgressScreenRoute
 import com.gondroid.core.presentation.ui.QuestionsScreenRoute
-import com.gondroid.core.presentation.ui.StatsRoute
 import com.gondroid.core.presentation.ui.SummaryScreenRoute
 import com.gondroid.core.presentation.ui.TarifasScreenRoute
 import com.gondroid.core.presentation.ui.TermScreenRoute
@@ -39,9 +55,7 @@ import com.gondroid.detail.presentation.DetailScreenRoot
 import com.gondroid.detail.presentation.DetailScreenViewModel
 import com.gondroid.evaluation.presentation.EvaluationScreenRoot
 import com.gondroid.evaluation.presentation.EvaluationScreenViewModel
-import com.gondroid.evaluation.presentation.history.HistoryScreenRoot
-import com.gondroid.evaluation.presentation.review.ReviewErrorsScreenRoot
-import com.gondroid.evaluation.presentation.stats.StatsScreenRoot
+import com.gondroid.evaluation.presentation.progress.ProgressScreenRoot
 import com.gondroid.evaluation.presentation.summary.SummaryScreenRoot
 import com.gondroid.evaluation.presentation.summary.SummaryScreenViewModel
 import com.gondroid.home.presentation.HomeScreenRoot
@@ -51,6 +65,19 @@ import com.gondroid.pdf.presentation.PdfScreenRoot
 import com.gondroid.pdf.presentation.PdfScreenViewModel
 import com.gondroid.questionreview.presentation.QuestionsScreenRoot
 import com.gondroid.questionreview.presentation.QuestionsScreenViewModel
+import kotlin.reflect.KClass
+
+private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab(HomeScreenRoute, R.string.tab_home, Icons.Default.Home),
+    Tab(ProgressScreenRoute, R.string.tab_progress, Icons.Default.BarChart),
+    Tab(ConfigurationScreenRoute, R.string.tab_settings, Icons.Default.Settings)
+)
+
+@Suppress("UNCHECKED_CAST")
+private fun NavDestination?.isTab(tab: Tab): Boolean =
+    this?.hasRoute(tab.route::class as KClass<Any>) == true
 
 @Composable
 fun NavigationRoot(
@@ -58,10 +85,43 @@ fun NavigationRoot(
     isLoggedIn: Boolean,
     isOnboardingShown: Boolean
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+    // The bar shows only on the three tabs: a simulacro, the study list and the PDF are
+    // full screen so nothing distracts.
+    val showTabs = tabs.any { destination.isTab(it) }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        // Each screen keeps handling its own insets; this padding is just the bar's height.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            if (showTabs) {
+                NavigationBar {
+                    tabs.forEach { tab ->
+                        NavigationBarItem(
+                            selected = destination.isTab(tab),
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
         NavHost(
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
             navController = navController,
             startDestination = if (!isOnboardingShown) OnboardingRoute else HomeScreenRoute
             // if (isLoggedIn) HomeScreenRoute else LoginScreenRoute,
@@ -89,32 +149,14 @@ fun NavigationRoot(
                             )
                         )
                     },
-                    navigateToConfiguration = {
-                        navController.navigate(
-                            ConfigurationScreenRoute
-                        )
-                    },
                     navigateToPremium = {
                         navController.navigate(PremiumScreenRoute)
                     }
                 )
             }
 
-            composable<StatsRoute> {
-                StatsScreenRoot(navigateBack = { navController.navigateUp() })
-            }
-
-            composable<EvaluationHistoryRoute> {
-                HistoryScreenRoot(
-                    navigateBack = { navController.navigateUp() },
-                    navigateToErrorReview = { navController.navigate(ErrorReviewRoute) }
-                )
-            }
-
-            composable<ErrorReviewRoute> {
-                ReviewErrorsScreenRoot(
-                    navigateBack = { navController.navigateUp() }
-                )
+            composable<ProgressScreenRoute> {
+                ProgressScreenRoot()
             }
 
             composable<DetailScreenRoute> {
@@ -143,11 +185,6 @@ fun NavigationRoot(
                             PdfScreenRoute(
                                 categoryId = categoryId
                             )
-                        )
-                    },
-                    navigateToConfiguration = {
-                        navController.navigate(
-                            ConfigurationScreenRoute
                         )
                     },
                     navigateToPremium = {
@@ -179,9 +216,6 @@ fun NavigationRoot(
                 val viewModel = hiltViewModel<ConfigurationScreenViewModel>()
                 ConfigurationScreenRoot(
                     viewModel = viewModel,
-                    navigateBack = {
-                        navController.navigateUp()
-                    },
                     navigateToTerm = {
                         navController.navigate(
                             TermScreenRoute
@@ -199,12 +233,6 @@ fun NavigationRoot(
                     },
                     navigateToTarifas = {
                         navController.navigate(TarifasScreenRoute)
-                    },
-                    navigateToStats = {
-                        navController.navigate(StatsRoute)
-                    },
-                    navigateToHistory = {
-                        navController.navigate(EvaluationHistoryRoute)
                     },
                     navigateToPremium = {
                         navController.navigate(PremiumScreenRoute)

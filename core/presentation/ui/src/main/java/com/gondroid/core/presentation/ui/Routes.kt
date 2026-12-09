@@ -38,14 +38,9 @@ data class PdfScreenRoute(val categoryId: String)
 @Serializable
 data class SummaryScreenRoute(val categoryId: String, val evaluationId: String)
 
+/** Progreso tab: Estadísticas, Historial and Errores frecuentes behind one segmented control. */
 @Serializable
-data object EvaluationHistoryRoute
-
-@Serializable
-data object ErrorReviewRoute
-
-@Serializable
-data object StatsRoute
+data object ProgressScreenRoute
 
 @Serializable
 data object PremiumScreenRoute
