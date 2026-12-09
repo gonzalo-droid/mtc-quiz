@@ -5,4 +5,5 @@
     <string name="exam_questions">preguntas</string>
     <string name="exam_minutes">min de duración</string>
     <string name="exam_pass">para aprobar</string>
+    <string name="customize_exam">Personalizar simulacro</string>
 </resources>

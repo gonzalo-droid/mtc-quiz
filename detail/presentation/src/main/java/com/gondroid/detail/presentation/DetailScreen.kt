@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +68,7 @@ fun DetailScreenRoot(
     navigateToQuestions: (String) -> Unit,
     navigateToShowPDF: (String) -> Unit,
     navigateToEvaluation: (String) -> Unit,
+    navigateToCustomize: () -> Unit,
     navigateToPremium: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
@@ -116,6 +119,7 @@ fun DetailScreenRoot(
                 is DetailAction.GoToEvaluation -> viewModel.onStartEvaluation(action.categoryId)
                 is DetailAction.GoToQuestions -> navigateToQuestions(action.categoryId)
                 is DetailAction.ShowPDF -> navigateToShowPDF(action.categoryId)
+                DetailAction.OpenCustomize -> navigateToCustomize()
             }
         }
     )
@@ -154,13 +158,11 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { onAction(DetailAction.ShowPDF(state.category.id)) },
-                        modifier = Modifier.semantics { contentDescription = "download_pdf" }
-                    ) {
+                    // The exam facts below come from Personalización, so change them from here.
+                    IconButton(onClick = { onAction(DetailAction.OpenCustomize) }) {
                         Icon(
-                            imageVector = Icons.Default.Book,
-                            contentDescription = stringResource(R.string.download_pdf)
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = stringResource(R.string.customize_exam)
                         )
                     }
                 }
@@ -245,7 +247,8 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
 
             ButtonsAction(
                 onGoToEvaluation = { onAction(DetailAction.GoToEvaluation(state.category.id)) },
-                onGoToQuestions = { onAction(DetailAction.GoToQuestions(state.category.id)) }
+                onGoToQuestions = { onAction(DetailAction.GoToQuestions(state.category.id)) },
+                onShowPdf = { onAction(DetailAction.ShowPDF(state.category.id)) }
             )
         }
     }
@@ -286,7 +289,11 @@ private fun RowScope.ExamFact(value: String, label: String) {
 }
 
 @Composable
-fun ButtonsAction(onGoToEvaluation: () -> Unit = {}, onGoToQuestions: () -> Unit = {}) {
+fun ButtonsAction(
+    onGoToEvaluation: () -> Unit = {},
+    onGoToQuestions: () -> Unit = {},
+    onShowPdf: () -> Unit = {}
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -319,6 +326,22 @@ fun ButtonsAction(onGoToEvaluation: () -> Unit = {}, onGoToQuestions: () -> Unit
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = stringResource(R.string.study))
+        }
+
+        TextButton(
+            onClick = onShowPdf,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics {
+                    contentDescription = "download_pdf"
+                }
+        ) {
+            Text(text = stringResource(R.string.download_pdf))
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.Book,
+                contentDescription = null
+            )
         }
     }
 }
