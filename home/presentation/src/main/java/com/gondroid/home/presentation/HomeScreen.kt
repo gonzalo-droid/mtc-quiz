@@ -2,7 +2,6 @@ package com.gondroid.home.presentation
 
 import android.Manifest
 import androidx.annotation.RequiresPermission
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,7 +51,6 @@ import com.gondroid.core.presentation.ui.BannerAdSlot
 fun HomeScreenRoot(
     viewModel: HomeScreenViewModel,
     navigateToDetail: (String) -> Unit,
-    navigateToConfiguration: () -> Unit,
     navigateToPremium: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
@@ -64,7 +61,6 @@ fun HomeScreenRoot(
         onAction = { action ->
             when (action) {
                 is HomeAction.OnClickCategory -> navigateToDetail(action.categoryId)
-                is HomeAction.GoToConfiguration -> navigateToConfiguration()
                 is HomeAction.GoToPremium -> navigateToPremium()
             }
         }
@@ -99,20 +95,6 @@ fun HomeScreen(state: HomeState, bannerAdId: String, onAction: (HomeAction) -> U
                                 tint = PremiumGold
                             )
                         }
-                    }
-                    Box(
-                        modifier =
-                        Modifier
-                            .padding(8.dp)
-                            .clickable {
-                                onAction(HomeAction.GoToConfiguration)
-                            }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "menu_button",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
                     }
                 }
             )

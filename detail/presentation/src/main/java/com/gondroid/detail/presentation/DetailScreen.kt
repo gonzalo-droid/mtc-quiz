@@ -4,9 +4,7 @@ import android.Manifest
 import android.app.Activity
 import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,7 +59,6 @@ import com.gondroid.core.presentation.ui.ObserveAsEvents
 fun DetailScreenRoot(
     viewModel: DetailScreenViewModel,
     navigateBack: () -> Boolean,
-    navigateToConfiguration: () -> Unit,
     navigateToQuestions: (String) -> Unit,
     navigateToShowPDF: (String) -> Unit,
     navigateToEvaluation: (String) -> Unit,
@@ -113,7 +109,6 @@ fun DetailScreenRoot(
         onAction = { action ->
             when (action) {
                 is DetailAction.Back -> navigateBack()
-                is DetailAction.GoToConfiguration -> navigateToConfiguration()
                 is DetailAction.GoToEvaluation -> viewModel.onStartEvaluation(action.categoryId)
                 is DetailAction.GoToQuestions -> navigateToQuestions(action.categoryId)
                 is DetailAction.ShowPDF -> navigateToShowPDF(action.categoryId)
@@ -150,22 +145,6 @@ fun DetailScreen(state: DetailState, bannerAdId: String, onAction: (DetailAction
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                actions = {
-                    Box(
-                        modifier =
-                        Modifier
-                            .padding(8.dp)
-                            .clickable {
-                                onAction(DetailAction.GoToConfiguration)
-                            }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Configuraciones",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }

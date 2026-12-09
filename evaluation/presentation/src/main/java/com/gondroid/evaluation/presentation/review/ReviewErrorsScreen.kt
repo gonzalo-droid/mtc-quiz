@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
@@ -28,14 +28,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,37 +49,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.gondroid.core.presentation.designsystem.extendedColors
 
 @Composable
-fun ReviewErrorsScreenRoot(
-    viewModel: ReviewErrorsViewModel = hiltViewModel(),
-    navigateBack: () -> Unit
-) {
+fun ReviewErrorsScreenRoot(viewModel: ReviewErrorsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     ReviewErrorsScreen(
         state = state,
-        navigateBack = navigateBack,
         onDismissQuestion = { viewModel.dismissQuestion(it) }
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReviewErrorsScreen(
-    state: ReviewErrorsState,
-    navigateBack: () -> Unit,
-    onDismissQuestion: (Int) -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Repaso de errores") },
-                navigationIcon = {
-                    IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { padding ->
+fun ReviewErrorsScreen(state: ReviewErrorsState, onDismissQuestion: (Int) -> Unit) {
+    // Embedded in the Progreso tab, which owns the top bar and the window insets.
+    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
         when {
             state.isLoading -> {
                 Box(
@@ -130,7 +110,8 @@ fun ReviewErrorsScreen(
                 ) {
                     item {
                         Text(
-                            "${state.frequentErrors.size} preguntas frecuentes — desliza para descartar",
+                            "Preguntas que fallaste 3 o más veces en tus simulacros. " +
+                                "Desliza una para marcarla como aprendida.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

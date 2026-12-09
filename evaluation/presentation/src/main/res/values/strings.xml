@@ -14,4 +14,8 @@
     <string name="total_correct">Total correctas</string>
     <string name="total_incorrect">Total incorrectas</string>
     <string name="total_question">Total</string>
+    <string name="progress_title">Progreso</string>
+    <string name="progress_stats">Estadísticas</string>
+    <string name="progress_history">Historial</string>
+    <string name="progress_errors">Errores frecuentes</string>
 </resources>

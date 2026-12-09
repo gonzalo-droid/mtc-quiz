@@ -40,7 +40,10 @@
     <string name="number_of_question_to_evaluation">Preguntas</string>
     <string name="percentage_approbe_to_evaluation">Aprobación</string>
     <string name="update_preferences_evaluation">Guardar ajustes</string>
-    <string name="settings">Configuraciones</string>
+    <string name="settings">Ajustes</string>
     <string name="about_us">Nosotros</string>
     <string name="logout">Cerrar sesión</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_progress">Progreso</string>
+    <string name="tab_settings">Ajustes</string>
 </resources>
