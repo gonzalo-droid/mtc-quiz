@@ -36,13 +36,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.gondroid.core.domain.model.Evaluation
 import com.gondroid.core.domain.model.EvaluationState
+import com.gondroid.core.presentation.designsystem.extendedColors
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -146,7 +146,11 @@ fun HistoryScreen(
 @Composable
 fun EvaluationHistoryCard(evaluation: Evaluation, modifier: Modifier = Modifier) {
     val isApproved = evaluation.state == EvaluationState.APPROVED
-    val statusColor = if (isApproved) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
+    val statusColor = if (isApproved) {
+        MaterialTheme.extendedColors.success
+    } else {
+        MaterialTheme.colorScheme.error
+    }
     val statusText = if (isApproved) "Aprobado" else "Desaprobado"
     val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
