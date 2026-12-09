@@ -48,8 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-
-private val correctGreen = Color(0xFF4CAF50)
+import com.gondroid.core.presentation.designsystem.extendedColors
 
 @Composable
 fun ReviewErrorsScreenRoot(
@@ -105,7 +104,7 @@ fun ReviewErrorsScreen(
                             Icons.Default.CheckCircle,
                             contentDescription = null,
                             modifier = Modifier.size(64.dp),
-                            tint = correctGreen
+                            tint = MaterialTheme.extendedColors.success
                         )
                         Spacer(Modifier.height(16.dp))
                         Text(
@@ -168,7 +167,7 @@ private fun SwipeToDismissItem(error: FrequentError, onDismiss: () -> Unit) {
         backgroundContent = {
             val color by animateColorAsState(
                 when (dismissState.targetValue) {
-                    SwipeToDismissBoxValue.EndToStart -> correctGreen
+                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.extendedColors.success
                     else -> Color.Transparent
                 },
                 label = "swipeBg"
@@ -280,19 +279,19 @@ private fun FrequentErrorCard(error: FrequentError) {
                         Icons.Default.Done,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = correctGreen
+                        tint = MaterialTheme.extendedColors.success
                     )
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(
                             text = "Respuesta correcta",
                             style = MaterialTheme.typography.labelSmall,
-                            color = correctGreen.copy(alpha = 0.7f)
+                            color = MaterialTheme.extendedColors.success.copy(alpha = 0.7f)
                         )
                         Text(
                             text = error.correctAnswer,
                             style = MaterialTheme.typography.bodySmall,
-                            color = correctGreen
+                            color = MaterialTheme.extendedColors.success
                         )
                     }
                 }

@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gondroid.core.domain.model.EvaluationState
 import com.gondroid.core.presentation.designsystem.MTCQuizTheme
+import com.gondroid.core.presentation.designsystem.extendedColors
 import com.gondroid.core.presentation.ui.findActivity
 import com.gondroid.evaluation.presentation.R
 import com.google.android.play.core.ktx.launchReview
@@ -69,9 +70,6 @@ import com.google.android.play.core.ktx.requestReview
 import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.delay
 import timber.log.Timber
-
-private val approvedColor = Color(0xFF4CAF50)
-private val rejectedColor = Color(0xFFE53935)
 
 @Composable
 fun SummaryScreenRoot(viewModel: SummaryScreenViewModel, navigateToDetail: (String) -> Boolean) {
@@ -106,6 +104,8 @@ fun SummaryScreenRoot(viewModel: SummaryScreenViewModel, navigateToDetail: (Stri
 @Composable
 fun SummaryScreen(state: SummaryState, onAction: (SummaryAction) -> Unit) {
     val isApproved = state.evaluation.state == EvaluationState.APPROVED
+    val approvedColor = MaterialTheme.extendedColors.success
+    val rejectedColor = MaterialTheme.colorScheme.error
     val accentColor = if (isApproved) approvedColor else rejectedColor
 
     val completedTasks = state.evaluation.totalCorrect
@@ -408,7 +408,7 @@ private fun StatResultCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = color.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }

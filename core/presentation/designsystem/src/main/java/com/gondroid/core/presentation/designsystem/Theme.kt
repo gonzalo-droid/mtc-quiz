@@ -88,11 +88,13 @@ fun MTCQuizTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composabl
     val colorScheme = if (darkTheme) darkScheme else lightScheme
     val extendedColors = if (darkTheme) {
         ExtendedColors(
+            success = successDark,
             successContainer = successContainerDark,
             onSuccessContainer = onSuccessContainerDark
         )
     } else {
         ExtendedColors(
+            success = successLight,
             successContainer = successContainerLight,
             onSuccessContainer = onSuccessContainerLight
         )

@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.gondroid.core.presentation.designsystem.extendedColors
 
 @Composable
 fun StatsScreenRoot(viewModel: StatsViewModel = hiltViewModel(), navigateBack: () -> Unit) {
@@ -112,7 +113,7 @@ fun StatsScreen(state: StatsState, navigateBack: () -> Unit) {
                             title = "Aprobadas",
                             value = "${state.totalApproved}",
                             icon = Icons.Default.CheckCircle,
-                            color = Color(0xFF4CAF50),
+                            color = MaterialTheme.extendedColors.success,
                             modifier = Modifier.weight(1f)
                         )
                         StatCard(
@@ -141,7 +142,7 @@ fun StatsScreen(state: StatsState, navigateBack: () -> Unit) {
                                 modifier = Modifier.fillMaxWidth().height(
                                     8.dp
                                 ).clip(RoundedCornerShape(4.dp)),
-                                color = Color(0xFF4CAF50),
+                                color = MaterialTheme.extendedColors.success,
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
                             Spacer(Modifier.height(8.dp))
@@ -149,7 +150,7 @@ fun StatsScreen(state: StatsState, navigateBack: () -> Unit) {
                                 "${(state.approvalRate * 100).toInt()}%",
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF4CAF50)
+                                color = MaterialTheme.extendedColors.success
                             )
                         }
                     }
@@ -184,7 +185,7 @@ fun StatsScreen(state: StatsState, navigateBack: () -> Unit) {
                                     "${state.totalCorrectAnswers}",
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF4CAF50)
+                                    color = MaterialTheme.extendedColors.success
                                 )
                             }
                         }
@@ -232,7 +233,7 @@ fun StatsScreen(state: StatsState, navigateBack: () -> Unit) {
                                     color = if (cat.approvalRate >=
                                         0.7f
                                     ) {
-                                        Color(0xFF4CAF50)
+                                        MaterialTheme.extendedColors.success
                                     } else {
                                         MaterialTheme.colorScheme.error
                                     },
