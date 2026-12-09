@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gondroid.evaluation.presentation.R
 import com.gondroid.evaluation.presentation.history.HistoryScreenRoot
@@ -58,7 +59,11 @@ fun ProgressScreenRoot() {
                             index = index,
                             count = ProgressSection.entries.size
                         ),
-                        label = { Text(stringResource(entry.label)) }
+                        // No checkmark, as on iOS: it squeezed "Errores frecuentes" further.
+                        icon = {},
+                        label = {
+                            Text(stringResource(entry.label), textAlign = TextAlign.Center)
+                        }
                     )
                 }
             }
