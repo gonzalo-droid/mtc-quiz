@@ -110,7 +110,8 @@ fun ReviewErrorsScreen(state: ReviewErrorsState, onDismissQuestion: (Int) -> Uni
                 ) {
                     item {
                         Text(
-                            "${state.frequentErrors.size} preguntas frecuentes — desliza para descartar",
+                            "Preguntas que fallaste 3 o más veces en tus simulacros. " +
+                                "Desliza una para marcarla como aprendida.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
