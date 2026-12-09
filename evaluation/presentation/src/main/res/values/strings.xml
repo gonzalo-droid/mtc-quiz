@@ -5,9 +5,10 @@
     <string name="verify">Verificar</string>
     <string name="subtitle_to_finished_evaluation">Tu tiempo ha terminado. La evaluación se ha finalizado.</string>
     <string name="finish_evaluation">Finalizar evaluación</string>
-    <string name="cancel_evaluation">¿Cancelar evaluación?</string>
-    <string name="yes_cancel">Sí, cancelar</string>
-    <string name="no">No</string>
+    <string name="cancel_evaluation">¿Salir del simulacro?</string>
+    <string name="cancel_evaluation_message">Perderás las respuestas de este simulacro.</string>
+    <string name="yes_cancel">Salir</string>
+    <string name="no">Seguir</string>
     <string name="approved">Aprobado</string>
     <string name="rejected">Rechazado</string>
     <string name="results">Resultados</string>
@@ -18,4 +19,10 @@
     <string name="progress_stats">Estadísticas</string>
     <string name="progress_history">Historial</string>
     <string name="progress_errors">Errores frecuentes</string>
+    <string name="another_simulacro">Otro simulacro</string>
+    <string name="review_answers">Revisar respuestas</string>
+    <string name="back_to_home">Volver al inicio</string>
+    <string name="your_answer">Tu respuesta: %s</string>
+    <string name="correct_answer">Correcta: %s</string>
+    <string name="no_answer">Sin responder</string>
 </resources>

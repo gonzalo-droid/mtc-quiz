@@ -14,6 +14,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,6 +28,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.toRoute
 import com.gondroid.auth.presentation.LoginScreenRoot
 import com.gondroid.auth.presentation.LoginScreenViewModel
 import com.gondroid.configuration.presentation.ConfigurationScreenRoot
@@ -74,6 +77,9 @@ private val tabs = listOf(
     Tab(ProgressScreenRoute, R.string.tab_progress, Icons.Default.BarChart),
     Tab(ConfigurationScreenRoute, R.string.tab_settings, Icons.Default.Settings)
 )
+
+/** Set by the result screen on Detail's entry: "Otro simulacro". */
+private const val START_SIMULACRO = "start_simulacro"
 
 @Suppress("UNCHECKED_CAST")
 private fun NavDestination?.isTab(tab: Tab): Boolean =
@@ -159,8 +165,17 @@ fun NavigationRoot(
                 ProgressScreenRoot()
             }
 
-            composable<DetailScreenRoute> {
+            composable<DetailScreenRoute> { entry ->
                 val viewModel = hiltViewModel<DetailScreenViewModel>()
+                val startSimulacro by entry.savedStateHandle
+                    .getStateFlow(START_SIMULACRO, false)
+                    .collectAsState()
+                LaunchedEffect(startSimulacro) {
+                    if (startSimulacro) {
+                        entry.savedStateHandle[START_SIMULACRO] = false
+                        viewModel.onStartEvaluation(entry.toRoute<DetailScreenRoute>().categoryId)
+                    }
+                }
                 DetailScreenRoot(
                     viewModel = viewModel,
                     navigateBack = {
@@ -319,8 +334,19 @@ fun NavigationRoot(
                 val viewModel = hiltViewModel<SummaryScreenViewModel>()
                 SummaryScreenRoot(
                     viewModel = viewModel,
-                    navigateToDetail = { categoryId ->
+                    onAnotherSimulacro = {
+                        // Back to Detail, which starts the run itself so its interstitial gate
+                        // still counts this simulacro.
+                        navController.previousBackStackEntry?.savedStateHandle?.set(
+                            START_SIMULACRO,
+                            true
+                        )
                         navController.navigateUp()
+                    },
+                    onBackToHome = {
+                        if (!navController.popBackStack(HomeScreenRoute, inclusive = false)) {
+                            navController.navigateUp()
+                        }
                     }
                 )
             }

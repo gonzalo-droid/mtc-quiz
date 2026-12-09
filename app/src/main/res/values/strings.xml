@@ -13,9 +13,9 @@
     <string name="approved">Aprobado</string>
     <string name="rejected">Rechazado</string>
     <string name="finish_evaluation">Finalizar evaluación</string>
-    <string name="no">No</string>
-    <string name="yes_cancel">Sí, cancelar</string>
-    <string name="cancel_evaluation">¿Cancelar evaluación?</string>
+    <string name="no">Seguir</string>
+    <string name="yes_cancel">Salir</string>
+    <string name="cancel_evaluation">¿Salir del simulacro?</string>
     <string name="term_and_conditions">Términos y condiciones</string>
     <string name="ranting_app">Califica la aplicación</string>
     <string name="custom_values">Personalización</string>

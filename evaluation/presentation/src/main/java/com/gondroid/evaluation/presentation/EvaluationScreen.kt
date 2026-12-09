@@ -2,7 +2,6 @@ package com.gondroid.evaluation.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -174,29 +173,25 @@ fun EvaluationScreen(
                     )
                 },
                 navigationIcon = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.clickable {
-                            onAction(
-                                EvaluationAction.Back
-                            )
-                        }
-                    )
+                    IconButton(onClick = { onAction(EvaluationAction.Back) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
                 },
                 actions = {
                     Box(
                         modifier = Modifier
                             .padding(8.dp)
-                            .clickable {}
                             .clip(RoundedCornerShape(8.dp))
                             .background(MaterialTheme.colorScheme.primary)
                     ) {
                         Text(
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             text = timeLeft?.toFormattedTime() ?: "00:00"
                         )
                     }
@@ -375,14 +370,14 @@ fun FinishedTimeDialog(onDismiss: () -> Unit) {
 @Composable
 fun CancelEvaluation(onConfirmCancel: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
-        onDismissRequest = {},
+        onDismissRequest = onDismiss,
         title = {
             Text(
                 stringResource(R.string.cancel_evaluation),
                 style = MaterialTheme.typography.titleLarge
             )
         },
-        text = { Text("Si cancelas ahora, se perderá todo el progreso de tu evaluación.") },
+        text = { Text(stringResource(R.string.cancel_evaluation_message)) },
         confirmButton = {
             Row(modifier = Modifier.fillMaxWidth()) {
                 TextButton(
