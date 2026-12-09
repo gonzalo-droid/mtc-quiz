@@ -72,6 +72,7 @@ import com.gondroid.core.domain.model.EvaluationState
 import com.gondroid.core.domain.model.QuestionResult
 import com.gondroid.core.presentation.designsystem.MTCQuizTheme
 import com.gondroid.core.presentation.designsystem.extendedColors
+import com.gondroid.core.presentation.ui.BannerAdSlot
 import com.gondroid.core.presentation.ui.findActivity
 import com.gondroid.evaluation.presentation.R
 import com.google.android.play.core.ktx.launchReview
@@ -105,6 +106,7 @@ fun SummaryScreenRoot(
     }
     SummaryScreen(
         state = state,
+        bannerAdId = viewModel.bannerAdId,
         onAction = { action ->
             when (action) {
                 SummaryAction.AnotherSimulacro -> onAnotherSimulacro()
@@ -116,7 +118,7 @@ fun SummaryScreenRoot(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SummaryScreen(state: SummaryState, onAction: (SummaryAction) -> Unit) {
+fun SummaryScreen(state: SummaryState, bannerAdId: String, onAction: (SummaryAction) -> Unit) {
     val isApproved = state.evaluation.state == EvaluationState.APPROVED
     val approvedColor = MaterialTheme.extendedColors.success
     val rejectedColor = MaterialTheme.colorScheme.error
@@ -185,6 +187,9 @@ fun SummaryScreen(state: SummaryState, onAction: (SummaryAction) -> Unit) {
                     containerColor = Color.Transparent
                 )
             )
+        },
+        bottomBar = {
+            BannerAdSlot(bannerAdId = bannerAdId, isPremium = state.isPremium)
         }
     ) { padding ->
         Column(
@@ -537,6 +542,7 @@ private fun StatResultCard(
 fun PreviewSummaryScreenRoot() {
     MTCQuizTheme {
         SummaryScreen(
+            bannerAdId = "",
             state = SummaryState(),
             onAction = {}
         )

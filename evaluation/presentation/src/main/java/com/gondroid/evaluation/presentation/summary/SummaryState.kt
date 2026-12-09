@@ -8,5 +8,6 @@ data class SummaryState(
     val category: Category = Category(),
     val evaluation: Evaluation = Evaluation(),
     /** Set once when [ReviewPrompter] says this result is the moment to ask for a rating. */
-    val shouldRequestReview: Boolean = false
+    val shouldRequestReview: Boolean = false,
+    val isPremium: Boolean = false
 )

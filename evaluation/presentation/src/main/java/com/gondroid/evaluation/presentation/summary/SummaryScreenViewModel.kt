@@ -7,12 +7,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.gondroid.core.domain.repository.PremiumRepository
 import com.gondroid.core.domain.repository.QuizRepository
 import com.gondroid.core.presentation.ui.SummaryScreenRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import javax.inject.Named
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -21,7 +25,9 @@ class SummaryScreenViewModel
 constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: QuizRepository,
-    private val reviewPrompter: ReviewPrompter
+    private val reviewPrompter: ReviewPrompter,
+    premiumRepository: PremiumRepository,
+    @Named("admobBannerId") val bannerAdId: String
 ) : ViewModel() {
 
     var state by mutableStateOf(SummaryState())
@@ -30,6 +36,9 @@ constructor(
     private val data = savedStateHandle.toRoute<SummaryScreenRoute>()
 
     init {
+        premiumRepository.isPremiumFlow.onEach { isPremium ->
+            state = state.copy(isPremium = isPremium)
+        }.launchIn(viewModelScope)
 
         data.categoryId.let {
             viewModelScope.launch {
