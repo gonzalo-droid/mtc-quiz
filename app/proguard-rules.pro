@@ -85,3 +85,6 @@
 -keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
 # WorkManager (pulled in by play-services-ads) creates InputMergers by class name.
 -keep class * extends androidx.work.InputMerger { <init>(); }
+# play:review-ktx references an annotation from a newer play-services-basement; it is never
+# loaded at runtime, so R8 only needs to stop failing on it (AGP's missing_rules.txt).
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
