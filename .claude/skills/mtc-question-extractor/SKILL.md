@@ -35,6 +35,12 @@ python3 .claude/skills/mtc-question-extractor/scripts/extract_images.py <examId>
 ```
 Recomputes `imagens` from scratch each run (clears then rebuilds), so re-running never accumulates stale image references.
 
+**The three B-II banks come from another script.** Their balotario is Resolución Directoral 004-2020-MTC/18, a numbered list instead of a table, and annex I is the same one for B-IIa and B-IIb (annex II is B-IIc's):
+```bash
+python3 .claude/skills/mtc-question-extractor/scripts/extract_annex.py
+```
+It rewrites `b2a`, `b2b` and `b2c`, text and signs together. The document prints no topic and no fundamento, so those records have neither.
+
 ## Checking What's Pending
 
 **No separate state file is maintained** — status is always derived fresh from actual file state.
@@ -61,6 +67,8 @@ These PDFs each contain *two separate numbered tables* that restart numbering. T
 - Example: a3c's second table, row 28 (id=28 in the PDF, position 228 in the document) → `q228_a_a3c.webp`, not `q28_a_a3c.webp`
 - The `imagens` array keeps filenames consistent with actual disk files
 
+**Exception for the B-II banks:** when A-I asks the same question, they name A-I's image (`q33_a_a1`), sharper than the scan in their own PDF. The five signs A-I can't lend are `_b2a` files, and the three banks share them.
+
 **Why this matters:** When you see `q{id}` in a filename and it doesn't match the JSON's `id` field, you're likely looking at a3b or a3c.
 
 ## Mandatory Verification Before Trusting New Output
@@ -84,12 +92,6 @@ These PDFs each contain *two separate numbered tables* that restart numbering. T
 
 **Category field inconsistency (a2a, a2b, a3a, a3b, a3c):**
 Some questions incorrectly have `"category": "Todas"` instead of the exam's correct fixed code. This predates the extraction skill and the scripts never touch `category`, so the issue persists unchanged. Plan: defer to a separate manual cleanup pass.
-
-**Text/image mismatches (b2a, b2b, b2c questions 13-15):**
-Pre-existing hand-curated option text for these questions doesn't accurately describe the actual PDF sign artwork (e.g., b2a q14 option c's text says "animales en la vía" but the PDF shows a cyclist-warning icon). The extracted images are correct; the source-PDF's own text descriptions are what's wrong. Flagged for future content-review pass.
-
-**Fundamento field extraction imperfections (some B-license exams):**
-Rare residual issues in `fundamento` (the `argument` Kotlin field) extraction, including occasional cross-question leaks. Not currently displayed in the app, lower priority. Known limitation of the per-PDF row-splitting heuristics.
 
 ## Script Dependencies
 

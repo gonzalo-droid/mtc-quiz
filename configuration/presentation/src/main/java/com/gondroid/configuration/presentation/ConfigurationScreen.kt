@@ -53,6 +53,7 @@ import com.gondroid.core.presentation.designsystem.OnPremiumGold
 import com.gondroid.core.presentation.designsystem.PremiumAmber
 import com.gondroid.core.presentation.designsystem.PremiumGold
 import com.gondroid.core.presentation.ui.findActivity
+import com.gondroid.core.presentation.ui.shareApp
 
 @Composable
 fun ConfigurationScreenRoot(
@@ -83,7 +84,9 @@ fun ConfigurationScreenRoot(
         onAction = { action ->
             when (action) {
                 ConfigurationAction.GoToRating -> OpenAppInPlayStore().invoke(context)
-                ConfigurationAction.GoToShare -> ShareApp().invoke(context)
+                ConfigurationAction.GoToShare -> context.shareApp(
+                    "Prepárate para tu examen de manejo con Simulacro MTC:"
+                )
                 ConfigurationAction.GoToSCustomize -> navigateToCustomize()
                 ConfigurationAction.GoToTerm -> navigateToTerm()
                 ConfigurationAction.GoToPrivacy -> navigateToPrivacy()

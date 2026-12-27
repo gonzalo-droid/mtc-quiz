@@ -20,6 +20,30 @@ class FrequentErrorsTest {
     private fun evaluation(categoryId: String, vararg results: QuestionResult) =
         Evaluation(categoryId = categoryId, questionResults = results.toList())
 
+    /** With every answered question still in its bank. */
+    private fun frequentErrors(evaluations: List<Evaluation>, dismissedKeys: Collection<Int>) =
+        frequentErrors(
+            evaluations,
+            dismissedKeys,
+            bankKeys = evaluations.flatMap { evaluation ->
+                evaluation.questionResults.map {
+                    errorKey(evaluation.categoryId, it.questionId, it.question)
+                }
+            }.toSet()
+        )
+
+    @Test
+    fun `an error on a question its bank no longer has is not listed`() {
+        val evaluations = List(3) {
+            evaluation("9", failed(1, "Pregunta de 2017"), failed(2, "Pregunta de 2020"))
+        }
+
+        val errors =
+            frequentErrors(evaluations, emptySet(), setOf(errorKey("9", 2, "Pregunta de 2020")))
+
+        assertEquals(listOf("Pregunta de 2020"), errors.map { it.question })
+    }
+
     @Test
     fun `errorKey matches the reference FNV-1a values that iOS pins too`() {
         // Same values in MTCEvaluationFeatureTests/FrequentErrorsTests.swift.

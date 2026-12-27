@@ -13,7 +13,8 @@ must not be able to hide itself inside its own audit:
                   target's rarest token.
   3. Answers    — the one field no text check can reach, since it lives in its own table
                   column. Both the Nº and RESPUESTA columns are located by clustering the
-                  page's own fragments, then read row by row.
+                  page's own fragments, then read row by row. The B-II balotarios are a
+                  list instead ("Respuesta: c"), read by annex_rows.
 
 Usage:  python3 audit_questions.py [examId ...]        # default: all nine
 """
@@ -42,6 +43,9 @@ EXAMS = {
     "b2a": ("CLASE_B_IIA.pdf", "BIIA"), "b2b": ("CLASE_B_IIB.pdf", "BIIB"),
     "b2c": ("CLASE_B_IIC.pdf", "BIIC"),
 }
+
+# Resolución Directoral 004-2020-MTC/18: annex I is the balotario of both B-IIa and B-IIb
+ANNEX = {"b2a": "I", "b2b": "I", "b2c": "II"}
 
 TEXT_THRESHOLD = 0.90        # in-order token coverage below this gets reported
 OPT_PREFIX = re.compile(r"^\s*([a-d])\s*[)\.]\s*", re.I)
@@ -174,10 +178,26 @@ def pdf_rows(pdf: Path):
     return out
 
 
+def annex_rows(pdf: Path, annex: str):
+    """The same rows as pdf_rows, from a numbered list: "12.- ...", options, "Respuesta: c"."""
+    raw = subprocess.run(["pdftotext", "-raw", "-enc", "UTF-8", str(pdf), "-"],
+                         capture_output=True, text=True, check=True).stdout
+    start = re.search(rf"^ANEXO {annex}$", raw, re.M).end()
+    after = re.compile(r"^ANEXO I+$", re.M).search(raw, start)
+    end = after.start() if after else len(raw)
+    heads = list(re.compile(r"^(\d{1,3})\.-", re.M).finditer(raw, start, end))
+    out = []
+    for h, stop in zip(heads, [n.start() for n in heads[1:]] + [end]):
+        block = raw[h.start():stop]
+        letters = [m.lower() for m in re.findall(r"Respuesta ?: ?([a-dA-D])\b", block)]
+        out.append((raw.count("\f", 0, h.start()) + 1, int(h[1]), letters, set(toks(block))))
+    return out
+
+
 def align(data, rows):
     """Pair JSON records with PDF rows, tolerating a row that has no record (or vice versa).
 
-    b2c's JSON skips one source row (its RESPUESTA and 4th option are blank in the PDF),
+    A balotario can print a row the JSON skips (the 2017 b2c left one without RESPUESTA),
     and comparing by position after such a skip turns every later row into a false
     mismatch. A row is matched on how much of the record's own wording it contains.
     """
@@ -211,8 +231,7 @@ def align(data, rows):
             i += 1
     pairs += [(k, None) for k in range(i, len(data))]
 
-    # A record can sit out of document order: b2c's row Nº28 was extracted last, after the
-    # rest of its table, because the PDF leaves its answer blank. Sweep the rows nothing
+    # A record can sit out of document order, extracted after the rest of its table. Sweep the rows nothing
     # claimed and give each to the leftover record whose wording it carries.
     taken = {j for _k, j in pairs if j is not None}
     free = [j for j in range(len(rows)) if j not in taken]
@@ -271,7 +290,7 @@ def audit(exam: str) -> dict:
         if len(positions) > 1:
             r["struct"].append(f"id{qid}: duplicated at positions {positions}")
 
-    rows = pdf_rows(pdf)
+    rows = annex_rows(pdf, ANNEX[exam]) if exam in ANNEX else pdf_rows(pdf)
     r["rows"] = len(rows)
     if len(rows) != len(data):
         r["struct"].append(f"PDF has {len(rows)} rows, JSON has {len(data)} questions "

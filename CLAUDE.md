@@ -112,8 +112,13 @@ python3 .claude/skills/mtc-question-extractor/scripts/audit_questions.py [examId
 
 # every .webp compared pixel by pixel with the picture printed in its PDF row
 python3 .claude/skills/mtc-question-extractor/scripts/audit_images.py [examId ...]
-python3 .claude/skills/mtc-question-extractor/scripts/audit_images.py --render b2a 13 14 15
+python3 .claude/skills/mtc-question-extractor/scripts/audit_images.py --render b2a 30 182
 ```
+
+The B-II balotarios (moto and mototaxi) are the annexes of Resolución Directoral
+004-2020-MTC/18: a numbered list instead of a table, the same one for B-IIa and B-IIb. They come
+from `extract_annex.py`, and most of their signs are A-I's files, so `audit_images.py` counts
+those as "by eye" instead of comparing pixels.
 
 Both need `pdftotext`/`pdftohtml` (poppler) and Pillow. `QuestionAssetsSchemaTest` guards the
 structural invariants at build time; the assets are declared as an input of the test task in
@@ -130,10 +135,9 @@ of the new text must appear among that row's own fragments, or read the row with
 reader: hyphens left by line breaks ("contra- curva") and the underscores of fill-in-the-blank
 questions, which `pdftohtml` drops.
 
-Known gaps in the source documents (not defects to fix): `b2c` is missing the row at page 20
-Nº28 of its second table, whose fourth option and answer cells are blank; and the RESPUESTA
-cell is blank for "La hoja de ruta electrónica se debe elaborar" in a3a/a3b/a3c. Some banks
-also repeat a question verbatim, because their PDF does.
+Known gap in the source documents (not a defect to fix): the RESPUESTA cell is blank for "La
+hoja de ruta electrónica se debe elaborar" in a3a/a3b/a3c. Some banks also repeat a question
+verbatim, because their PDF does.
 
 ## Key Technology Decisions
 

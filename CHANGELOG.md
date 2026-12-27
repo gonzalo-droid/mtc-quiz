@@ -6,6 +6,19 @@ El formato sigue (aproximadamente) [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27 (versionCode 14)
+
+### Added
+- **Compartir resultado**: al aprobar un simulacro, un botón comparte la categoría y el puntaje con un enlace que abre la tienda de quien lo recibe, App Store en iPhone y Google Play en Android (`https://nekodojo.app/apps/mtcquiz/download`).
+
+### Changed
+- **Moto y mototaxi usan el balotario que el MTC aprobó en 2020** (Resolución Directoral 004-2020-MTC/18) en lugar del de 2017: B-IIA y B-IIB pasan de 204 a 200 preguntas, y B-IIC de 244 a 208, con sus señales y su PDF. B-IIA y B-IIB tienen las mismas preguntas porque el MTC aprobó un solo balotario para las dos. El historial se conserva; "Errores frecuentes" ya no lista preguntas que salieron de su banco.
+- La app se llama **Simulacro MTC** bajo el ícono (antes "Examen Brevete Perú") y en Inicio (antes "Examen Brevete"), que es como la busca la gente.
+- El pedido de valoración aparece desde el primer simulacro aprobado; antes esperaba al segundo. Sigue siendo como máximo una vez cada 120 días.
+
+### Fixed
+- "Compartir app" enviaba siempre el enlace de Google Play, que no le sirve a quien tiene iPhone.
+
 ## [1.3.0] - 2026-12-09 (versionCode 13)
 
 Rediseño de la navegación y de las pantallas principales, igual que en iOS.

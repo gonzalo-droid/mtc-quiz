@@ -168,12 +168,16 @@ private fun PreviewQuestionAnswerCardWithImages() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
-            title = "1.- ¿Cuál de las siguientes señales es preventiva?",
-            questionImages = listOf("q14_a_b2a", "q14_b_b2a", "q14_c_b2a"),
+            title = "32.- ¿Qué indica la siguiente señal R-23?",
+            questionImages = listOf("q32_a_b2a"),
             options = listOf(
-                AnswerOption("A", "Camino sinuoso", AnswerOptionState.Selected),
-                AnswerOption("B", "No camiones", AnswerOptionState.Unselected),
-                AnswerOption("C", "Ciclistas en pendiente", AnswerOptionState.Unselected)
+                AnswerOption(
+                    "A",
+                    "Prohibida la circulación de motocicletas.",
+                    AnswerOptionState.Selected
+                ),
+                AnswerOption("B", "No estacionar motocicletas.", AnswerOptionState.Unselected),
+                AnswerOption("C", "a) y b) son correctas.", AnswerOptionState.Unselected)
             ),
             onOptionClick = {}
         )

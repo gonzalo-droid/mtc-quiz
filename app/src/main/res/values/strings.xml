@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Examen Brevete Perú</string>
+    <string name="app_name">Simulacro MTC</string>
     <string name="practice_to_evaluation">Prepárate para tu evaluación</string>
     <string name="next">Siguiente</string>
     <string name="finish">Terminar evaluación</string>
