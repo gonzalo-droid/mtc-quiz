@@ -21,6 +21,8 @@
     <string name="progress_errors">Errores</string>
     <string name="another_simulacro">Otro simulacro</string>
     <string name="review_answers">Revisar respuestas</string>
+    <string name="share_result">Compartir resultado</string>
+    <string name="share_result_message">Aprobé mi simulacro de brevete %1$s: %2$d de %3$d correctas. Practica tú también con Simulacro MTC:</string>
     <string name="back_to_home">Volver al inicio</string>
     <string name="your_answer">Tu respuesta: %s</string>
     <string name="correct_answer">Correcta: %s</string>

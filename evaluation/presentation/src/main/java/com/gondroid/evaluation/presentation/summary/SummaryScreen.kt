@@ -74,6 +74,7 @@ import com.gondroid.core.presentation.designsystem.MTCQuizTheme
 import com.gondroid.core.presentation.designsystem.extendedColors
 import com.gondroid.core.presentation.ui.BannerAdSlot
 import com.gondroid.core.presentation.ui.findActivity
+import com.gondroid.core.presentation.ui.shareApp
 import com.gondroid.evaluation.presentation.R
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
@@ -110,6 +111,14 @@ fun SummaryScreenRoot(
         onAction = { action ->
             when (action) {
                 SummaryAction.AnotherSimulacro -> onAnotherSimulacro()
+                SummaryAction.ShareResult -> context.shareApp(
+                    context.getString(
+                        R.string.share_result_message,
+                        state.category.category,
+                        state.evaluation.totalCorrect,
+                        state.evaluation.totalQuestions
+                    )
+                )
                 SummaryAction.BackToHome -> onBackToHome()
             }
         }
@@ -392,6 +401,11 @@ fun SummaryScreen(state: SummaryState, bannerAdId: String, onAction: (SummaryAct
                     }
                     if (isApproved) {
                         another(true)
+                        ResultButton(
+                            text = stringResource(R.string.share_result),
+                            primary = false,
+                            onClick = { onAction(SummaryAction.ShareResult) }
+                        )
                         review(false)
                     } else {
                         review(true)
