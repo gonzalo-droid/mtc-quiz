@@ -1,5 +1,5 @@
 {
-  "app": "Examen Brevete MTC Perú",
+  "app": "Simulacro MTC",
   "tiendas": [
     "play"
   ],
@@ -90,7 +90,7 @@
     }
   ],
   "grafico": {
-    "titular": "Examen Brevete MTC",
-    "sub": "Balotario y simulacro de las 9 categorías."
+    "titular": "Simulacro MTC",
+    "sub": "Con el balotario de las 9 categorías."
   }
 }
