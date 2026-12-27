@@ -29,10 +29,14 @@ internal fun errorKey(categoryId: String, questionId: Int, question: String): In
  * The questions failed at least [FREQUENT_ERROR_THRESHOLD] times and not dismissed, most failed
  * first. `dismissedKeys` holds [errorKey]s; rows written before keys existed hold bare question
  * ids, which match no key, so those old dismissals simply stop applying.
+ *
+ * `bankKeys` holds the [errorKey] of every question the app ships today. The MTC replaces a
+ * balotario now and then, and an error from the old one can no longer be studied or passed.
  */
 internal fun frequentErrors(
     evaluations: List<Evaluation>,
-    dismissedKeys: Collection<Int>
+    dismissedKeys: Collection<Int>,
+    bankKeys: Set<Int>
 ): List<FrequentError> = evaluations
     .flatMap { evaluation ->
         evaluation.questionResults
@@ -41,7 +45,7 @@ internal fun frequentErrors(
     }
     .groupBy(keySelector = { it.first }, valueTransform = { it.second })
     .filter { (key, results) ->
-        results.size >= FREQUENT_ERROR_THRESHOLD && key !in dismissedKeys
+        results.size >= FREQUENT_ERROR_THRESHOLD && key in bankKeys && key !in dismissedKeys
     }
     .map { (key, results) ->
         val latest = results.last()
