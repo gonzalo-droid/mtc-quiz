@@ -304,7 +304,7 @@ fun SummaryScreen(state: SummaryState, bannerAdId: String, onAction: (SummaryAct
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(20.dp))
 
             // Stats cards
             AnimatedVisibility(
@@ -347,7 +347,7 @@ fun SummaryScreen(state: SummaryState, bannerAdId: String, onAction: (SummaryAct
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
             // Message
             AnimatedVisibility(
@@ -376,6 +376,8 @@ fun SummaryScreen(state: SummaryState, bannerAdId: String, onAction: (SummaryAct
                 }
             }
 
+            // The weight is 0 when the content fills the screen: the fixed gap keeps them apart.
+            Spacer(Modifier.height(16.dp))
             Spacer(Modifier.weight(1f))
 
             // Button
