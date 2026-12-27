@@ -11,15 +11,17 @@ What it compares is the *set* per row, not the order: the letter in q4_a_a1 is a
 index, not the option it illustrates (see SKILL.md), so what has to hold is that every
 image shown for a question is one the PDF prints in that row, and that none is missing.
 
-The B-class PDFs draw their signs as stacks of hairline strips rather than one embedded
-picture, so those rows have nothing to compare against and are reported as such; check
-them by eye with --render, which writes a PNG of the row above its images.
+The B-II banks show A-I's artwork for the signs both balotarios share, sharper than the scan
+their own PDF prints, so the pixels never match: only the number of pictures is checked and
+they are reported as "by eye". Check them with --render, which writes a PNG of the row above
+its images. A row drawn as hairline strips, with no embedded picture, is reported the same way.
 
 Usage:
     python3 audit_images.py [examId ...]
     python3 audit_images.py --render <examId> <id> [id ...]   # PNG for a visual check
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -28,11 +30,11 @@ from pathlib import Path
 from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from audit_questions import (EXAMS, IMG_DIR, JSON_DIR, NUM, PDF_DIR,  # noqa: E402
+from audit_questions import (ANNEX, EXAMS, IMG_DIR, JSON_DIR, NUM, PDF_DIR,  # noqa: E402
                              _centre, _clusters, _pages)
 
 SAME = 0.06          # mean absolute pixel difference below which two pictures are the same
-MIN_SIDE = 20        # smaller than this is a rule or a hairline, not a sign
+MIN_SIDE = 22        # smaller than this is a rule, a hairline or a page's logo, not a sign
 
 
 def pdf_images(pdf: Path, outdir: Path, strips: bool = False):
@@ -74,11 +76,33 @@ def row_bands(pdf: Path):
     return bands
 
 
+def annex_bands(pdf: Path, annex: str):
+    """The same bands, for a numbered list: a question runs from its "12.-" to the next one."""
+    bands, inside = [], False
+    for pno, frags in _pages(pdf):
+        for f in sorted(frags, key=lambda f: f["top"]):
+            heading = re.fullmatch(r"ANEXO (I+)", f["text"])
+            m = re.match(r"(\d{1,3})\.-", f["text"])
+            starts = inside and m and int(m[1]) == len(bands) + 1
+            if (starts or heading) and bands and bands[-1][0] == pno:
+                bands[-1] = (*bands[-1][:3], min(bands[-1][3], f["top"]))
+            if heading:
+                inside = heading[1] == annex
+            elif starts:
+                bands.append((pno, int(m[1]), f["top"], 10_000))
+    return bands
+
+
+def bands_of(exam: str):
+    pdf = PDF_DIR / EXAMS[exam][0]
+    return annex_bands(pdf, ANNEX[exam]) if exam in ANNEX else row_bands(pdf)
+
+
 def by_row(exam: str, tmp: Path):
     """{document position: [(top, left, file)]} — the pictures the PDF prints per row —
     and {document position: count} of the hairline strips drawn in each row."""
     pdf = PDF_DIR / EXAMS[exam][0]
-    bands = row_bands(pdf)
+    bands = bands_of(exam)
     per_row: dict[int, list] = {}
     orphans = []
     # pictures printed side by side belong to one cell, so a whole line of them goes to a
@@ -96,7 +120,10 @@ def by_row(exam: str, tmp: Path):
         cover = [(min(hi, bottom) - max(lo, top), k)
                  for k, (p, _n, lo, hi) in enumerate(bands) if p == pno]
         best = max(cover, default=(0, -1))
-        if best[0] > 0:
+        if exam in ANNEX and all(lo > top for p, _n, lo, _hi in bands if p == pno):
+            # above the page's first question: it belongs to the last one of the page before
+            best = (1, sum(p < pno for p, *_ in bands) - 1)
+        if best[0] > 0 and best[1] >= 0:
             per_row.setdefault(best[1], []).extend(m[:3] for m in members)
         else:
             orphans += [m[:3] for m in members]
@@ -141,6 +168,10 @@ def audit(exam: str):
                                     f"the PDF row prints {len(pool)} and no sign strips")
                 continue
             for name in names:
+                if exam in ANNEX and name.endswith("_a1"):
+                    unreadable += 1
+                    pool.clear()        # A-I can draw a row's two signs as one picture
+                    continue
                 checked += 1
                 webp = IMG_DIR / f"{name}.webp"
                 if not webp.exists():
@@ -166,7 +197,7 @@ def render(exam: str, ids, out: Path):
     """A PNG of each row above the images the JSON gives it, for an eyeball check."""
     from PIL import Image
     pdf = PDF_DIR / EXAMS[exam][0]
-    bands = row_bands(pdf)
+    bands = bands_of(exam)
     data = json.loads((JSON_DIR / f"{exam}_questions.json").read_text())["data"]
     tiles = []
     with tempfile.TemporaryDirectory() as td:
@@ -181,7 +212,7 @@ def render(exam: str, ids, out: Path):
                             "-png", str(pdf), f"{td}/pg{page}"], check=True, capture_output=True)
             img = Image.open(sorted(Path(td).glob(f"pg{page}-*.png"))[0])
             scale = img.width / widths[page]
-            crop = img.crop((0, int(lo * scale), img.width, int(hi * scale)))
+            crop = img.crop((0, int(lo * scale), img.width, min(int(hi * scale), img.height)))
             shots = [Image.open(IMG_DIR / f"{n}.webp").convert("RGB")
                      for n in data[pos].get("imagens") or []]
             h = 110
@@ -210,10 +241,10 @@ def main():
         out = render(args[1], [int(a) for a in args[2:]], Path(f"{args[1]}_rows.png"))
         print(f"wrote {out}")
         return
-    print(f"{'exam':5}{'checked':>9}{'problems':>10}{'not embedded':>14}")
+    print(f"{'exam':5}{'checked':>9}{'problems':>10}{'by eye':>8}")
     for exam in args or list(EXAMS):
         checked, unreadable, problems = audit(exam)
-        print(f"{exam:5}{checked:>9}{len(problems):>10}{unreadable:>14}")
+        print(f"{exam:5}{checked:>9}{len(problems):>10}{unreadable:>8}")
         for p in problems[:10]:
             print("   ", p)
 

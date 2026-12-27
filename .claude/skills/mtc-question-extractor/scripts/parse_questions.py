@@ -41,10 +41,7 @@ EXAM_TO_PDF = {
     "a3a": ("CLASE_A_IIIA", "AIIIA"),
     "a3b": ("CLASE_A_IIIB", "AIIIB"),
     "a3c": ("CLASE_A_IIIC", "AIIIC"),
-    "b2a": ("CLASE_B_IIA", "BIIA"),
-    "b2b": ("CLASE_B_IIB", "BIIB"),
-    "b2c": ("CLASE_B_IIC", "BIIC"),
-}
+}  # the B-II banks come from extract_annex.py
 
 _SECTION_KEYWORDS = {
     "MATERIAS GENERALES": "Materias generales",

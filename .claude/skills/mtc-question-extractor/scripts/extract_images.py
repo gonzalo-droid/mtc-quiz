@@ -43,10 +43,7 @@ EXAM_TO_PDF = {
     "a3a": "CLASE_A_IIIA",
     "a3b": "CLASE_A_IIIB",
     "a3c": "CLASE_A_IIIC",
-    "b2a": "CLASE_B_IIA",
-    "b2b": "CLASE_B_IIB",
-    "b2c": "CLASE_B_IIC",
-}
+}  # the B-II banks come from extract_annex.py
 
 # Minimum pixel height for something to count as a real picture rather
 # than a band-boundary leak stub (see the comment above its use in

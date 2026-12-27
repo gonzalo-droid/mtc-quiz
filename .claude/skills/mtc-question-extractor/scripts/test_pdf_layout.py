@@ -150,8 +150,9 @@ def main() -> None:
     # truth), but this class of bug (page-crossing / trailing-section
     # content leaking into the last question) was only found by checking
     # beyond just the one file with ground truth, so it stays covered here
-    # going forward.
-    for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
+    # going forward. The B-II PDFs are a numbered list with no table to
+    # detect: extract_annex.py reads those.
+    for pdf_path in sorted(PDF_DIR.glob("CLASE_A_*.pdf")):
         if pdf_path == PDF:
             continue
         _leakage_check(pdf_path, Path(f"/tmp/mtc_extractor_test_{pdf_path.stem}"))
