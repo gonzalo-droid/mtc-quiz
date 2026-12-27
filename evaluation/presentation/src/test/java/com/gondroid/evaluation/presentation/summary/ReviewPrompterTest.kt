@@ -10,7 +10,6 @@ import org.junit.Test
 class ReviewPrompterTest {
 
     private class InMemoryStore : ReviewPromptStore {
-        override var approvedCount: Int = 0
         override var lastPromptMillis: Long? = null
         override var lastCountedEvaluationId: String? = null
     }
@@ -30,20 +29,19 @@ class ReviewPrompterTest {
     }
 
     @Test
-    fun `asks on the second approval, not the first`() {
-        assertFalse(prompter.shouldRequestReview(approved("a")))
-        assertTrue(prompter.shouldRequestReview(approved("b")))
+    fun `asks on the first approval`() {
+        assertTrue(prompter.shouldRequestReview(approved("a")))
     }
 
     @Test
-    fun `the same evaluation counts once`() {
-        assertFalse(prompter.shouldRequestReview(approved("a")))
+    fun `the same evaluation asks once`() {
+        assertTrue(prompter.shouldRequestReview(approved("a")))
+        clock += TimeUnit.DAYS.toMillis(121)
         assertFalse(prompter.shouldRequestReview(approved("a")))
     }
 
     @Test
     fun `waits for the cooldown before asking again`() {
-        prompter.shouldRequestReview(approved("a"))
         assertTrue(prompter.shouldRequestReview(approved("b")))
 
         clock += TimeUnit.DAYS.toMillis(119)
@@ -56,6 +54,6 @@ class ReviewPrompterTest {
     @Test
     fun `state survives a new instance over the same store`() {
         ReviewPrompter(store, now = { clock }).shouldRequestReview(approved("a"))
-        assertTrue(ReviewPrompter(store, now = { clock }).shouldRequestReview(approved("b")))
+        assertFalse(ReviewPrompter(store, now = { clock }).shouldRequestReview(approved("b")))
     }
 }
